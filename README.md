@@ -2,7 +2,6 @@
 
 [![CI](https://github.com/corytron/c4-modernforms-driver/actions/workflows/ci.yml/badge.svg)](https://github.com/corytron/c4-modernforms-driver/actions/workflows/ci.yml)
 [![Release](https://github.com/corytron/c4-modernforms-driver/actions/workflows/release.yml/badge.svg)](https://github.com/corytron/c4-modernforms-driver/actions/workflows/release.yml)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/corytron/c4-modernforms-driver/badge)](https://securityscorecards.dev/viewer/?uri=github.com/corytron/c4-modernforms-driver)
 [![Changelog](https://img.shields.io/badge/changelog-CHANGELOG.md-blue)](CHANGELOG.md)
 [![License](https://img.shields.io/github/license/corytron/c4-modernforms-driver)](LICENSE)
 
@@ -440,7 +439,7 @@ probes/              MF Probe, a throwaway Composer package for hardware checks,
                      (probes/README.md)
 deploy/              house.yaml: the desired state of the author's house
 docs/                status, design notes, contracts, research, checklists (see docs/README.md)
-.github/             the workflows (CI, Release, drift, labels, Scorecard, code scanning triage,
+.github/             the workflows (CI, Release, labels, code scanning triage,
                      Dependabot auto-merge), the labels, the release codenames and their
                      meanings, Dependabot's settings, the release-note categories, the issue and
                      pull request templates, CODEOWNERS

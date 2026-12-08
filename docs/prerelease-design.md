@@ -91,7 +91,7 @@ The packages are named in one place: the directories `src/<name>/` that hold a `
 | Versions, tags, the build, the checks, the publication | `.github/workflows/release.yml` (both jobs), `tools/build.sh` |
 | The package list | `src/*/driver.xml`, `build/manifest.json`; checked in `.github/workflows/ci.yml` (build job) and `.github/workflows/release.yml` |
 | Notes and title | `tools/changelog.py notes`, `.github/prerelease-notes.md`, `.github/release-notes.md`, `.github/codenames.json` |
-| The house | `deploy/house.yaml`, `tools/deploy.py`, `.github/workflows/drift.yml` |
+| The house | `deploy/house.yaml`, `tools/deploy.py` |
 | Feedback | `.github/ISSUE_TEMPLATE/beta-feedback.yml`, `.github/labels.json` |
 | Going back before the first release | [`migration-design.md`](migration-design.md#6-going-back) (the record of the house's cutover from the stock driver and its way back from every phase) |
 | The steps for the coordinator | [`release-checklist.md`](release-checklist.md#prerelease) |
