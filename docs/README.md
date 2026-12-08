@@ -313,3 +313,13 @@ or forbidden without a click. By feature:
   documentation review of #213: what is true (the code first), what may
   change in which kind of document, the style and placeholders, and who
   reviews which files.
+- [`archive/`](archive/v1-design-history.md) (#262): history moved out of the
+  contracts so the current ones stay small:
+  [`v1-design-history.md`](archive/v1-design-history.md) (decision basis and
+  marks, the hardware checks before the first install, the M3 build split,
+  as-built notes),
+  [`migration-design-history.md`](archive/migration-design-history.md) (the
+  cutover phases, the retired Migration Report, briefs, open items) and
+  [`status-history.md`](archive/status-history.md) (release history and the
+  long account of the house, a snapshot of 2026-11-15). Their headings stay as
+  pointers in the contracts, so section numbers still resolve.
