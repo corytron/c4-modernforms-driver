@@ -109,7 +109,9 @@ The engines (agent B): `speedleds` and `breezeleds` `configure` take
 routes `OnWatchedVariableChanged` (variable 1000 only) to `r:light` after
 late init, turns the Breeze night look into one look at the sun for both
 (`r:set_night` and a scan at every look, the timer kept while either needs
-it), feeds `on_change` to both engines and to Keypad Links, and handles the
+it; the scan comes before the window opens and after it closes, and
+setting the pause back from Never looks at the sun before enabling, so no
+decision is taken on the last scan's list, #268), feeds `on_change` to both engines and to Keypad Links, and handles the
 property.
 
 ## 4. Pieces and owners

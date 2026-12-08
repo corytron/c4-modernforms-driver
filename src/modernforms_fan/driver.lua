@@ -1012,9 +1012,18 @@ apply_night = function()
 		end
 	end
 	bleds:configure({ night = gusts and night == true, night_percent = percent })
-	roomdark:set_night(window == true)
-	if room_started then
-		roomdark:scan("the look at the sun")
+	-- #268, IL-D5: the window opens on a fresh list (scan, then open) and closes before the scan, so no
+	-- decision is ever taken on the last scan's list of lights.
+	if window == true then
+		if room_started then
+			roomdark:scan("the look at the sun")
+		end
+		roomdark:set_night(true)
+	else
+		roomdark:set_night(false)
+		if room_started then
+			roomdark:scan("the look at the sun")
+		end
 	end
 	local wait_ms = NIGHT_RECHECK_MS
 	if next_change then
@@ -1076,9 +1085,16 @@ dispatch.properties["Speed_LED_Animation"] = apply_speed_leds
 dispatch.properties["Speed_LED_Rest_(s)"] = apply_speed_leds
 -- RD-D2: the pause in a dark room at night, on unless set to Never; the
 -- look at the sun follows, and with it a scan of the room's lights.
+-- Enabling looks at the sun (and scans) first, so the start is checked on a fresh list (#268); Never ends a
+-- pause first, so it is named as the reason.
 dispatch.properties["Pause_LED_Animations"] = function(value)
-	roomdark:configure({ enabled = value ~= "Never" })
-	apply_night()
+	if value == "Never" then
+		roomdark:configure({ enabled = false })
+		apply_night()
+	else
+		apply_night()
+		roomdark:configure({ enabled = true })
+	end
 end
 -- RD-D13 (#240): the lights that do not count, applied by reading the room again.
 dispatch.properties["Pause_Ignores_Lights"] = function()

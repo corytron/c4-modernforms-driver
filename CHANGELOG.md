@@ -11,6 +11,10 @@ next release's entry carries what they changed.
 
 ## Unreleased
 
+### Fixed
+
+- The keypad LED pause no longer pauses and resumes in the same instant at sunset, or when Pause LED Animations is set back from Never, after the room's lights or keep-on programming changed during the day: it now reads the room before deciding (#268).
+
 ## 1.12 "Gom Jabbar", build 265 (2026-11-15)
 
 ### Added

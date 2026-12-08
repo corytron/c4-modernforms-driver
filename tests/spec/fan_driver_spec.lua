@@ -1666,6 +1666,60 @@ describe("Modern Forms Fan driver", function()
 						end)
 					end)
 
+				-- #268, IL-D5: the window opening, and the pause set back from Never, decide on the room as the scan
+				-- reads it then, never on the last scan's list (no pause and resume in the same instant).
+				it("decides on a fresh list when the window opens or the pause is set back from Never (#268, IL-D5)",
+					function()
+						local clock = DAY_AT
+						local real_time = os.time
+						os.time = function(t) -- luacheck: ignore 122
+							if t == nil then
+								return clock
+							end
+							return real_time(t)
+						end
+						local ok, err = pcall(function()
+							-- Keep-on programming removed by day: the relay counts from the sunset look on.
+							local relay
+							local env = dark_room(nil, function()
+								relay = fake.add_light("Example Relay Switch")
+								fake.set_variable(relay, 1000, "1")
+								fake.set_code_items(relay, 5101, keep_on(relay))
+							end)
+							fake.set_code_items(relay, 5101, { codeitems = {} })
+							local lines = capture_log()
+							clock = NIGHT_AT
+							env.OnPropertyChanged("Breeze LED Night Brightness (%)")
+							quiet()
+							for _, line in ipairs(lines) do
+								assert.is_nil(line:find("LED animations paused", 1, true), line)
+							end
+							assert.truthy(note(env):find(SHOWN, 1, true), "the relay is on: " .. note(env))
+
+							-- Never at night, keep-on removed, back: the same.
+							clock = NIGHT_AT
+							env = dark_room(nil, function()
+								relay = fake.add_light("Example Relay Switch")
+								fake.set_variable(relay, 1000, "1")
+								fake.set_code_items(relay, 5101, keep_on(relay))
+							end)
+							assert.truthy(note(env):find(PAUSED, 1, true), note(env))
+							env.Properties["Pause LED Animations"] = "Never"
+							env.OnPropertyChanged("Pause LED Animations")
+							fake.set_code_items(relay, 5101, { codeitems = {} })
+							lines = capture_log()
+							env.Properties["Pause LED Animations"] = "Room lights off after sunset"
+							env.OnPropertyChanged("Pause LED Animations")
+							quiet()
+							for _, line in ipairs(lines) do
+								assert.is_nil(line:find("LED animations paused", 1, true), line)
+							end
+							assert.truthy(note(env):find(SHOWN, 1, true), "the relay is on: " .. note(env))
+						end)
+						os.time = real_time -- luacheck: ignore 122
+						assert(ok, err)
+					end)
+
 				it("names the lights of Pause Ignores Lights in Pause Leaves Out too (IL-D6, IL-D7)", function()
 					at_clock(NIGHT_AT, function()
 						local relay
