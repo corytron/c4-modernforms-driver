@@ -8,7 +8,7 @@
 # (release: v1.0, build: the build number its packages carry, which Composer
 # shows as Driver Version); drivers: names the release's packages without .c4z.
 environment: house
-release: v1.13              # 1.13 "Maker Hooks": the LED pause decides on a fresh scan at sunset (#268), the Breeze LED budget holds with late timers (#266)
-build: 284
+release: v1.13              # 1.13 "Maker Hooks" build 290: adds #269 (a relay keeps its last keep-on verdict while unreadable) to build 284
+build: 290
 drivers: modernforms_fan modernforms_breeze_fan
 debug_mode: Off
