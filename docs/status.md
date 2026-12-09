@@ -6,7 +6,7 @@ What runs on the house, what is open and what stands decided. Where a contract a
 
 ### The release
 
-**1.12 "Gom Jabbar", build 265**, installed in place 2026-11-15 (deployment 7807356720, success, "Driver Version 265 on 2 devices", no controller reboot, #247): the LED pause leaves out by itself the lights that Control4 programming keeps on (`Pause Leaves Out` shows them); the house's two always-on relays are kept on by Composer programming (#248, `docs/keep-on-design.md`). `deploy/house.yaml` and the environment `house` agree (`python3 tools/deploy.py status`).
+**1.13 "Maker Hooks", build 284**, installed in place 2026-12-08 (deployment 8396352003, success, "Driver Version 284 on 2 devices", no controller reboot): the LED pause decides on a fresh scan of the room at sunset and when set back from Never (#268), and Breeze gusts stay within 30 keypad messages a second when timers fire late (#266); both were found by the GPU sims nightsim and ledsim. It keeps 1.12's behaviour (#247): the LED pause leaves out by itself the lights that Control4 programming keeps on (`Pause Leaves Out` shows them); the house's two always-on relays are kept on by Composer programming (#248, `docs/keep-on-design.md`). `deploy/house.yaml` and the environment `house` agree (`python3 tools/deploy.py status`).
 
 ### Controller, devices and names
 
@@ -61,7 +61,7 @@ Every open piece of work is an issue (`gh issue list --state open`). Checks on t
 
 ## Release history
 
-One paragraph per release (1.0 "Arrakis" to 1.12 "Gom Jabbar", with issues and Discussions), the prereleases and the cutover, and the work before the first build: [`archive/status-history.md`](archive/status-history.md#release-history). The release list is [`CHANGELOG.md`](../CHANGELOG.md).
+One paragraph per release (1.0 "Arrakis" to 1.12 "Gom Jabbar", with issues; 1.13 "Maker Hooks" in [`CHANGELOG.md`](../CHANGELOG.md) and Discussions), the prereleases and the cutover, and the work before the first build: [`archive/status-history.md`](archive/status-history.md#release-history). The release list is [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## Decided, not open
 
