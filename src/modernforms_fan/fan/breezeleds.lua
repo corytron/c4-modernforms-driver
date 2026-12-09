@@ -706,10 +706,12 @@ function Leds:schedule_of(g)
 	return g.at
 end
 
--- What the schedule still holds after tick n within the window: the reserve (BL-D24).
+-- What the schedule still holds after tick n within the window: the reserve (BL-D24). A one-second window can
+-- hold WINDOW_TICKS + 1 ticks when an older tick ran later on its grid than a newer one (#266), so the reserve
+-- looks WINDOW_TICKS ticks ahead and peak() sums WINDOW_TICKS + 1.
 function Leds:due(g, n)
 	local at, sum = self:schedule_of(g), 0
-	for t = n + 1, n + WINDOW_TICKS - 1 do
+	for t = n + 1, n + WINDOW_TICKS do
 		sum = sum + (at[t] or 0)
 	end
 	return sum
@@ -733,7 +735,7 @@ function Leds:peak(g)
 				sum = sum + 1
 			end
 		end
-		for t = math.max(0, m - WINDOW_TICKS + 1), m do
+		for t = math.max(0, m - WINDOW_TICKS), m do
 			sum = sum + (at[t] or 0)
 		end
 		if sum > most then

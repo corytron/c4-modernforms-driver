@@ -11,9 +11,14 @@ next release's entry carries what they changed.
 
 ## Unreleased
 
+### Changed
+
+- Documentation: the speed LED edge cases now say that the chase settles the pixels it holds when the driver stops, as its design and code do (#267).
+
 ### Fixed
 
 - The keypad LED pause no longer pauses and resumes in the same instant at sunset, or when Pause LED Animations is set back from Never, after the room's lights or keep-on programming changed during the day: it now reads the room before deciding (#268).
+- With Breeze LED Animation on, a Breeze gust can no longer send a keypad more than 30 messages in a second when the controller's timers fire a few milliseconds late (#266).
 
 ## 1.12 "Gom Jabbar", build 265 (2026-11-15)
 

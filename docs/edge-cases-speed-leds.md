@@ -187,9 +187,9 @@ Every name below is a proposal for the contract, not existing code.
 | SL29 | A speed button is bound while a chase runs | The new pixel is taken at once, answered dark; it joins the dot's route from the next chase (the current chase keeps its length). During a rest nothing is held: the links answer the bind in full as they do today. | **AUTOMATIC** | BLD BL-D16; `links.lua` `binding_changed`, `answer` |
 | SL30 | A speed button is unbound (last button on that link) while a chase runs | The pixel leaves the list without a send, as in BL-D16; a dot due to land on it skips it. The button keeps its last colour like any unbound button (the manual says so). If the list falls below two pixels the chase ends and the pixels are released. | **AUTOMATIC** | BLD BL-D16; `breezeleds.lua` `set_pixels` (1120) |
 | SL31 | The keypad is replaced or re-added in Composer | Every binding of the old keypad is gone (and programming naming it is deleted, `composer-remote.md`), so pixels fall to SL30; the new keypad's binds arrive one by one, each SL29. A burst of binds must not restart the cycle once per bind: `set_pixels` with an unchanged list changes nothing, with a changed list re-plans the route only. | **AUTOMATIC** | `breezeleds.lua` `same_list`; BLE BL40 to BL47 |
-| SL32 | The driver is updated in place (Composer's Update Driver) | The chase is stopped by `OnDriverDestroyed` (timer cancelled, nothing sent); the keypad keeps its last frame (a dot lit, or the selected button dark) until the first contact, whose refresh sends every link in full; then a rest, then the cycle. No state is persisted. | **AUTOMATIC**; persisting the cycle is **FORBIDDEN** | SF15; BLD BL-D17 |
+| SL32 | The driver is updated in place (Composer's Update Driver) | The chase is stopped by `OnDriverDestroyed` (timer cancelled, every held pixel settled back to the links' state, SL34); if those settles do not arrive the keypad keeps its last frame (a dot lit, or the selected button dark) until the first contact, whose refresh sends every link in full; then a rest, then the cycle. No state is persisted. | **AUTOMATIC**; persisting the cycle is **FORBIDDEN** | SF15; BLD BL-D17 |
 | SL33 | A Director restart or a controller reboot | The same as SL32 (timers die with Director; the keypad may or may not have its own state restored). The cycle restarts with a rest after the first contact. | **AUTOMATIC** | SF15; BLE LF13 |
-| SL34 | `OnDriverDestroyed` during the chase | The engine cancels its timer, forgets its holds, and sends **nothing**: a send there may or may not arrive. Its `stop()` is final (every later call is ignored). | **AUTOMATIC** | `breezeleds.lua` `stop` (1187); `driver.lua` 1250 |
+| SL34 | `OnDriverDestroyed` during the chase | The engine cancels its timer and settles every pixel it holds (`settle_all`, `speed-leds-design.md` 3.1), then forgets its holds; a send there may or may not arrive. Its `stop()` is final (every later call is ignored). Breeze's `stop()`, unlike it, sends nothing (BL-D17). Corrected in #267: the row said the chase sends nothing. | **AUTOMATIC** | `speedleds.lua` `stop` (879); `driver.lua` 1648 |
 | SL35 | The dev loop's reload (a `--dev` build only) | The reload calls `OnDriverDestroyed` itself, so the driver cancels its own timers (SL34), then runs init again; `bleds` and the new engine must both be stopped in that order. | **AUTOMATIC** | BLE LF13; `dev-loop.md` |
 
 ### 2.5 The fan's side
@@ -295,7 +295,7 @@ Every name below is a proposal for the contract, not existing code.
 | SL31 | Keypad replaced | AUTOMATIC |
 | SL32 | Update in place | AUTOMATIC |
 | SL33 | Director restart or reboot | AUTOMATIC |
-| SL34 | `OnDriverDestroyed` | AUTOMATIC (sends nothing) |
+| SL34 | `OnDriverDestroyed` | AUTOMATIC (settles held pixels) |
 | SL35 | Dev reload | AUTOMATIC |
 | SL36 | Fan offline | AUTOMATIC |
 | SL37 | Fan back online | AUTOMATIC |
