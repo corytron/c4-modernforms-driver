@@ -2358,4 +2358,61 @@ describe("fan.breezeleds", function()
 			assert.is_true(r.b:debug().stopped)
 		end)
 	end)
+
+	-- #266 (found by the GPU sim ledsim): a one-second window can hold 21 ticks when an older tick ran later on
+	-- its grid than a newer one, so with timers 0 to 3 ms late a double gust on 5 pixels at step 160 ms sent 31
+	-- messages in a second from Breeze's own ticks. The budget now covers every such window (BL-D24).
+	it("keeps Breeze's own ticks within the budget in every second when timers fire a little late (#266, BL-D24)",
+		function()
+			local floor = math.floor
+			local function run(late)
+				local now, timers, armk, msgs, lcg, worst = 0, {}, 0, {}, 382, 0
+				local function send(cost) msgs[#msgs + 1] = { now, cost } end
+				local b = breezeleds.new({
+					paint = function(_, _, with_state) send(with_state and 2 or 1) end,
+					light = function() send(1) end,
+					settle = function() send(2) end,
+					timer = function(ms, cb)
+						local e = { at = now + ms + late(armk), cb = cb, live = true }
+						armk = armk + 1
+						timers[#timers + 1] = e
+						return { Cancel = function() e.live = false end }
+					end,
+					random = function(lo, hi)
+						lcg = (lcg * 1103515245 + 12345) % 2147483648
+						return lo + floor(lcg / 2147483648 * (hi - lo + 1))
+					end,
+					now = function() return now end,
+					log = { debug = function() end, info = function() end, warn = function() end,
+						error = function() end },
+				})
+				b:configure({ enabled = true, per_speed = true, bottom = 1, step = 160, night = false, paused = false })
+				b:set_pixels({ 301, 302, 303, 304, 305 })
+				b:update({ breeze = true, strength = 1, online = true, direction = "up" })
+				while now < 30000 do
+					local best
+					for _, e in ipairs(timers) do
+						if e.live and (best == nil or e.at < best.at) then
+							best = e
+						end
+					end
+					now, best.live = best.at, false
+					best.cb()
+					local n, oldest = 0, now
+					for i = #msgs, 1, -1 do
+						if msgs[i][1] <= now - 1000 then
+							break
+						end
+						n, oldest = n + msgs[i][2], msgs[i][1]
+					end
+					if n > worst and oldest > 0 then -- not the start's dark-first (a call from outside)
+						worst = n
+					end
+				end
+				return worst
+			end
+			local late = run(function(k) return floor(((k + 1) * 2654435761 % 4294967296) / 16777216) % 4 end)
+			assert.is_true(late <= breezeleds.BUDGET_PER_S, "timers 0-3 ms late: " .. late)
+			assert.is_true(run(function() return 0 end) <= breezeleds.BUDGET_PER_S)
+		end)
 end)
