@@ -11,6 +11,8 @@ next release's entry carries what they changed.
 
 ## Unreleased
 
+## 1.13 "Maker Hooks", build 290 (2026-12-08)
+
 ### Fixed
 
 - A relay kept on by Control4 programming no longer ends the keypad LED pause at night when the driver fails once to read that programming: it keeps the relay's last verdict until a read succeeds (`Pause Leaves Out` says "as last read") (#269).
