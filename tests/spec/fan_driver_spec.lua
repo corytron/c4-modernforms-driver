@@ -1666,6 +1666,33 @@ describe("Modern Forms Fan driver", function()
 						end)
 					end)
 
+				it("keeps a relay's last keep-on verdict while its programming cannot be read (#269, IL-D3)", function()
+					at_clock(NIGHT_AT, function()
+						local relay
+						local env, c4 = dark_room(nil, function()
+							relay = fake.add_light("Example Relay Switch")
+							fake.set_variable(relay, 1000, "1")
+							fake.set_code_items(relay, 5101, keep_on(relay))
+						end)
+						assert.truthy(note(env):find(PAUSED, 1, true), note(env))
+						local get_code_items = c4.GetCodeItems
+						c4.GetCodeItems = function() error("no code items") end
+						local lines = capture_log()
+						env.OnPropertyChanged("Pause Ignores Lights") -- a scan
+						quiet()
+						for _, line in ipairs(lines) do
+							assert.is_nil(line:find("LED animations resumed", 1, true), line)
+						end
+						assert.truthy(note(env):find(PAUSED, 1, true), "still paused: " .. note(env))
+						assert.truthy(env.Properties["Pause Leaves Out"]:find("as last read", 1, true),
+							env.Properties["Pause Leaves Out"])
+						c4.GetCodeItems = get_code_items
+						fake.set_code_items(relay, 5101, { codeitems = {} })
+						env.OnPropertyChanged("Pause Ignores Lights")
+						assert.truthy(note(env):find(SHOWN, 1, true), "a readable answer decides again: " .. note(env))
+					end)
+				end)
+
 				-- #268, IL-D5: the window opening, and the pause set back from Never, decide on the room as the scan
 				-- reads it then, never on the last scan's list (no pause and resume in the same instant).
 				it("decides on a fresh list when the window opens or the pause is set back from Never (#268, IL-D5)",
