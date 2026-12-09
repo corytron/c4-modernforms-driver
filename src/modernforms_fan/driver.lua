@@ -525,6 +525,10 @@ local function ignored_lights()
 	end
 	return out
 end
+-- #269: each light's verdict from its last readable keep-on programming, by device id. A read that fails keeps
+-- that verdict (IL-D3: only a light never read counts), so one failed read neither ends nor starts a pause.
+-- Not saved: a restart reads afresh (RD-D8).
+local keepon_last = {}
 roomdark = roomdark_mod.new({
 	lights = function()
 		local room = tonumber(C4:RoomGetId())
@@ -545,12 +549,19 @@ roomdark = roomdark_mod.new({
 						skip = skip or ignored[tonumber(protocol_id)] == true
 					end
 				end
-				-- IL-D1 to IL-D3 (#247): a light Control4 programming keeps on is left out; unreadable counts.
+				-- IL-D1 to IL-D3 (#247): a light Control4 programming keeps on is left out; unreadable counts unless
+				-- an earlier read said kept (#269).
 				local why = skip and "in Pause Ignores Lights" or nil
 				if not skip then
 					local kept, reason = keepon.check(n, function(proxy, event)
 						return C4:GetCodeItems(proxy, event)
 					end)
+					local unreadable = not kept and tostring(reason):find("programming unreadable", 1, true) == 1
+					if not unreadable then
+						keepon_last[n] = kept == true
+					elseif keepon_last[n] == true then
+						kept, reason = true, "kept on by Control4 programming, as last read (now " .. tostring(reason) .. ")"
+					end
 					if kept then
 						why = reason
 					end

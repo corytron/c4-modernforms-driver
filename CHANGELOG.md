@@ -11,6 +11,12 @@ next release's entry carries what they changed.
 
 ## Unreleased
 
+### Fixed
+
+- A relay kept on by Control4 programming no longer ends the keypad LED pause at night when the driver fails once to read that programming: it keeps the relay's last verdict until a read succeeds (`Pause Leaves Out` says "as last read") (#269).
+
+## 1.13 "Maker Hooks", build 284 (2026-12-08)
+
 ### Changed
 
 - Documentation: the speed LED edge cases now say that the chase settles the pixels it holds when the driver stops, as its design and code do (#267).
