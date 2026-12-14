@@ -10,8 +10,8 @@
 [Security policy](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) ·
 [License](LICENSE) and [notice](NOTICE)
 
-> **1.10 "Shield Wall" (build 236) is the latest release:**
-> [get the latest release](https://github.com/corytron/c4-modernforms-driver/releases/latest).
+> **[Get the latest release](https://github.com/corytron/c4-modernforms-driver/releases/latest)**
+> (its notes and every earlier release are in the [changelog](CHANGELOG.md)).
 > It is a personal project, tried on one fan (a Gen 3) and one controller;
 > [`docs/status.md`](docs/status.md) says what runs there and what is open.
 

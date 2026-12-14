@@ -11,6 +11,10 @@ next release's entry carries what they changed.
 
 ## Unreleased
 
+### Changed
+
+- Documentation: the README's front note no longer names a release that has been superseded; it links to the latest release and the changelog.
+
 ## 1.13 "Maker Hooks", build 290 (2026-12-08)
 
 ### Fixed
