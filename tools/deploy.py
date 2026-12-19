@@ -92,6 +92,11 @@ ENVIRONMENT = "house"
 # What start downloads first: the manifest names the release's packages, which come next.
 META_FILES = ("manifest.json", "SHA256SUMS.txt")
 HOUSE_KEYS = ("environment", "release", "build", "drivers", "debug_mode")
+# Optional keys: debug_until goes with debug_mode On, a debugging window on the devices (the
+# packages still ship with Debug Off). It is a date at most DEBUG_WINDOW_DAYS ahead, and once it
+# has passed validation fails, so the window cannot be forgotten.
+OPTIONAL_HOUSE_KEYS = ("debug_until",)
+DEBUG_WINDOW_DAYS = 31
 # release: none and build: none, the start state (docs/cicd-gitops-design.md, section 6): no
 # release of these drivers is meant to be installed yet.
 NONE = "none"
@@ -419,14 +424,14 @@ def drivers_problems(text):
     return problems
 
 
-def validate_house(values):
+def validate_house(values, today=None):
     """The problems with a parsed house file; an empty list when it is valid."""
     problems = []
     for key in HOUSE_KEYS:
         if key not in values:
             problems.append("missing key %s" % key)
     for key in values:
-        if key not in HOUSE_KEYS:
+        if key not in HOUSE_KEYS and key not in OPTIONAL_HOUSE_KEYS:
             problems.append("unknown key %s" % key)
     if "environment" in values and values["environment"] != ENVIRONMENT:
         problems.append("environment must be %s, not %r" % (ENVIRONMENT, values["environment"]))
@@ -449,11 +454,39 @@ def validate_house(values):
                 )
     if "drivers" in values:
         problems.extend(drivers_problems(values["drivers"]))
-    if "debug_mode" in values and values["debug_mode"] != "Off":
-        problems.append(
-            "debug_mode must be Off, not %r (a release never ships with debugging on)" % values["debug_mode"]
-        )
+    problems.extend(debug_problems(values, today))
     return problems
+
+
+def debug_problems(values, today=None):
+    """debug_mode Off, or On for a window that debug_until closes (a date, not passed, at most
+    DEBUG_WINDOW_DAYS ahead). The packages always ship with Debug Off; the window is a device setting."""
+    today = today or datetime.date.today()
+    mode, until = values.get("debug_mode"), values.get("debug_until")
+    if "debug_mode" not in values:
+        return []
+    if mode == "Off":
+        if until is not None:
+            return ["debug_until goes with debug_mode On only; remove it, or set debug_mode On"]
+        return []
+    if mode != "On":
+        return ["debug_mode must be Off, or On with debug_until, not %r" % mode]
+    if until is None:
+        return [
+            "debug_mode On needs debug_until, the date the debugging window ends (at most %d days ahead)"
+            % DEBUG_WINDOW_DAYS
+        ]
+    try:
+        end = datetime.date.fromisoformat(until) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", until) else None
+    except ValueError:
+        end = None
+    if end is None:
+        return ["debug_until must be a date YYYY-MM-DD, not %r" % until]
+    if end < today:
+        return ["debug_until %s has passed: set debug_mode Off on the devices and here, and remove debug_until" % until]
+    if (end - today).days > DEBUG_WINDOW_DAYS:
+        return ["debug_until %s is more than %d days ahead" % (until, DEBUG_WINDOW_DAYS)]
+    return []
 
 
 def load_house(path):
@@ -1382,6 +1415,8 @@ def check_tag_option(tag):
 def cmd_validate(args):
     house = load_house(args.file)
     settings = "drivers %s, debug_mode %s" % (house["drivers"], house["debug_mode"])
+    if house.get("debug_until"):
+        settings += " until %s" % house["debug_until"]
     if not names_release(house):
         print("%s: valid (release none: no release installed yet; %s)" % (display_path(args.file), settings))
         if args.online:

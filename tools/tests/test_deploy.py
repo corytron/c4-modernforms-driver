@@ -5,6 +5,7 @@ Run: python3 -B -m unittest discover -s tools/tests -v
 
 import base64
 import contextlib
+import datetime
 import glob
 import hashlib
 import importlib.util
@@ -641,6 +642,28 @@ class ValidateHouseTest(unittest.TestCase):
                     found = self.problems(**{key: value})
                     self.assertTrue(found, "%s=%r should fail" % (key, value))
                     self.assertTrue(any(key in p for p in found), found)
+
+    def test_debug_window(self):
+        """debug_mode On only with debug_until: a date not passed and at most DEBUG_WINDOW_DAYS ahead."""
+        today = datetime.date(2026, 12, 19)
+
+        def problems(**overrides):
+            return deploy.validate_house(deploy.parse_house(house_text(**overrides)), today=today)
+
+        self.assertEqual(problems(debug_mode="On", debug_until="2027-01-18"), [])
+        self.assertEqual(problems(debug_mode="On", debug_until="2026-12-19"), [], "the last day still counts")
+        self.assertEqual(problems(debug_mode="On", debug_until="2027-01-19"), [], "31 days ahead")
+        for overrides, word in (
+            ({"debug_mode": "On"}, "needs debug_until"),
+            ({"debug_mode": "On", "debug_until": "2026-12-18"}, "has passed"),
+            ({"debug_mode": "On", "debug_until": "2027-01-20"}, "more than 31 days"),
+            ({"debug_mode": "On", "debug_until": "2027-1-18"}, "YYYY-MM-DD"),
+            ({"debug_mode": "On", "debug_until": "2027-02-30"}, "YYYY-MM-DD"),
+            ({"debug_mode": "Off", "debug_until": "2027-01-18"}, "debug_mode On only"),
+        ):
+            with self.subTest(**overrides):
+                found = problems(**overrides)
+                self.assertTrue(any(word in p for p in found), found)
 
     def test_missing_and_unknown_keys(self):
         self.assertIn("missing key build", self.problems(build=None))
