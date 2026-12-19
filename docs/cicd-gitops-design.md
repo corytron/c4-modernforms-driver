@@ -293,6 +293,12 @@ the file to these rules:
   setting the Windows session reads back on every device after an install,
   with `Driver Version`; every `driver.xml` declares both (a unit test reads
   them there). Settings the v1 contract adds become keys here the same way.
+- `debug_mode` may be `On` for a **debugging window** on the devices (owner,
+  2026-12-19): only with `debug_until`, a date `YYYY-MM-DD` at most 31 days
+  ahead. Once that date has passed, validation fails, so the window cannot be
+  forgotten: the devices and this file go back to `Off` together. The
+  packages still ship with Debug Off; the window is only a device setting,
+  set by the Windows session, and needs no new deployment.
 - `--online` also fetches the release's `manifest.json` and fails when its
   build or packages differ from the file's; with `release: none` there is
   nothing to fetch.

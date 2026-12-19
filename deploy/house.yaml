@@ -11,4 +11,5 @@ environment: house
 release: v1.13              # 1.13 "Maker Hooks" build 290: adds #269 (a relay keeps its last keep-on verdict while unreadable) to build 284
 build: 290
 drivers: modernforms_fan modernforms_breeze_fan
-debug_mode: Off
+debug_mode: On               # a 30-day debugging window on the devices (owner, 2026-12-19); the packages ship with Debug Off
+debug_until: 2027-01-18
